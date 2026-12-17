@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CasaFinlandia Analyzer — Analisi Immobiliare Oikotie &amp; Etuovi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            fjord: {
+              DEFAULT: '#1E3A5F',
+              light: '#2D5282',
+              dark: '#142740'
+            },
+            pine: {
+              DEFAULT: '#0F766E',
+              light: '#14B8A6'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F7FA;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .nordic-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 1rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(30, 58, 95, 0.03);
+    }
+    .tab-btn, .input-tab-btn {
+      transition: all 0.16s ease;
+    }
+    .tab-btn.active, .input-tab-btn.active {
+      background-color: #1E3A5F;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(30, 58, 95, 0.22);
+    }
+    .toast-item {
+      animation: slideInUp 0.2s ease-out;
+    }
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    pre.code-scroll {
+      max-height: 480px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-fjord text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5M9.5 21v-6a1 1 0 011-1h3a1 1 0 011 1v6"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight">CasaFinlandia Analyzer</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">Valutazione tecnica &amp; finanziaria Oikotie / Etuovi + trasferimento guidato in Gemini Hydrogen Medium</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOpenSettings" type="button" title="Chiave API Gemini opzionale (locale)"
+          class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </button>
+        <button id="btnHeaderGemini" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-fjord hover:bg-fjord-light text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          <span class="hidden sm:inline">Gemini Hydrogen Medium</span>
+          <span class="sm:hidden">Gemini</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- INPUT PANEL -->
+    <section class="nordic-card p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="input-tab-btn active px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-input-tab="paste">
+            1. Incolla Testo / HTML / Markdown
+          </button>
+          <button type="button" class="input-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-input-tab="url">
+            2. URL Annuncio
+          </button>
+          <button type="button" class="input-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-input-tab="bookmarklet">
+            3. Bookmarklet 1-Click
+          </button>
+          <button type="button" class="input-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-input-tab="file">
+            4. Carica File
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button id="btnLoadSample" type="button"
+            class="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-pine border border-teal-200 text-xs font-semibold transition">
+            Carica esempio (Raasepori)
+          </button>
+          <button id="btnClearAll" type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition">
+            Pulisci
+          </button>
+        </div>
+      </div>
+
+      <!-- Input Tab 1: Paste -->
+      <div id="input-pane-paste" class="input-pane space-y-2.5">
+        <textarea id="pasteInput" rows="6"
+          placeholder="Incolla qui l'output del Bookmarklet 1-Click, oppure Ctrl+A / Ctrl+C dalla pagina originale in finlandese di Oikotie o Etuovi (o sorgente HTML)..."
+          class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white p-3 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-fjord/30"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-500">Consigliato: usa la versione originale in <strong>finlandese</strong> (senza traduttore del browser).</span>
+          <button id="btnAnalyzePaste" type="button"
+            class="px-5 py-2.5 rounded-xl bg-fjord hover:bg-fjord-light text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            Analizza annuncio
+          </button>
+        </div>
+      </div>
+
+      <!-- Input Tab 2: URL -->
+      <div id="input-pane-url" class="input-pane hidden space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="urlInput" type="url"
+            placeholder="https://asunnot.oikotie.fi/myytavat-asunnot/raasepori/24823769"
+            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-fjord/30">
+          <button id="btnFetchUrl" type="button"
+            class="px-5 py-2.5 rounded-xl bg-fjord hover:bg-fjord-light text-white text-sm font-semibold transition shrink-0">
+            Tenta Fetch URL
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">
+          <strong>Nota tecnica:</strong> Oikotie ed Etuovi bloccano spesso i proxy pubblici (anti-bot/CORS). L'app tenta in sequenza Jina Reader, AllOrigins e CorsProxy; se falliscono, usa la scheda <strong>Bookmarklet 1-Click</strong> o incolla il testo.
+        </p>
+        <div id="urlLogBox" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <ul id="urlLogList" class="text-xs font-mono space-y-1 text-slate-700"></ul>
+        </div>
+      </div>
+
+      <!-- Input Tab 3: Bookmarklet -->
+      <div id="input-pane-bookmarklet" class="input-pane hidden space-y-3">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Trascina il pulsante qui sotto nella barra dei preferiti. Apri l'annuncio in <strong>finlandese originale</strong> su Oikotie o Etuovi e cliccalo: aprirà un riquadro visibile in alto a destra con conteggio caratteri, copia verificata, fallback <strong>Ctrl+C</strong> e pulsante <strong>Scarica .txt</strong> (senza <code>#</code> o <code>%</code> che rompono i segnalibri).
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a id="bookmarkletLink" href="#" draggable="true"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-fjord hover:bg-fjord-light text-white text-xs sm:text-sm font-semibold shadow-sm cursor-grab active:cursor-grabbing">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+              </svg>
+              <span>Estrai Oikotie → CasaFinlandia</span>
+            </a>
+            <button id="btnCopyBookmarklet" type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition">
+              Copia codice JS
+            </button>
+          </div>
+          <textarea id="bookmarkletPreview" rows="3" readonly
+            class="w-full rounded-lg border border-slate-200 bg-white p-2 text-[11px] font-mono text-slate-600"></textarea>
+        </div>
+      </div>
+
+      <!-- Input Tab 4: File Upload -->
+      <div id="input-pane-file" class="input-pane hidden space-y-3">
+        <label class="flex flex-col items-center justify-center w-full border-2 border-dashed border-slate-300 hover:border-fjord rounded-xl p-6 bg-slate-50 cursor-pointer transition">
+          <svg class="w-7 h-7 text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+          </svg>
+          <span class="text-xs sm:text-sm font-semibold text-slate-700">Carica un file (.txt, .html, .md, screenshot o PDF)</span>
+          <span class="text-[11px] text-slate-500 mt-1">I file di testo/HTML vengono analizzati subito; immagini/PDF vengono allegati per la lettura opzionale tramite API Gemini.</span>
+          <input id="fileInput" type="file" accept=".txt,.html,.htm,.md,.json,.pdf,image/*" class="hidden">
+        </label>
+        <div id="fileStatus" class="hidden text-xs font-medium text-pine bg-teal-50 border border-teal-200 rounded-xl px-3 py-2"></div>
+      </div>
+    </section>
+
+    <!-- MAIN TABS -->
+    <nav class="flex flex-wrap items-center gap-2" aria-label="Schede analisi">
+      <button type="button" class="tab-btn active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50" data-tab="analysis">
+        Analisi &amp; Fattibilità
+      </button>
+      <button type="button" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50" data-tab="packet">
+        Pacchetto per Gemini
+      </button>
+      <button type="button" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50" data-tab="edit">
+        Dati Estratti (Modificabili)
+      </button>
+      <button type="button" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5" data-tab="history">
+        <span>Storico &amp; Confronto</span>
+        <span id="historyBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">0</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: ANALISI & FATTIBILITA -->
+    <section id="tab-analysis" class="tab-pane space-y-5">
+      <div id="emptyState" class="nordic-card p-8 sm:p-12 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <h2 class="text-base sm:text-lg font-bold text-slate-800">Nessun annuncio caricato</h2>
+        <p class="text-sm text-slate-500 max-w-md mx-auto">Incolla il testo dell'annuncio in finlandese, usa il Bookmarklet 1-Click, carica un file oppure premi <strong>Carica esempio (Raasepori)</strong>.</p>
+      </div>
+
+      <div id="analysisWrap" class="hidden space-y-5">
+        <!-- Verdict Banner -->
+        <div class="nordic-card p-5 space-y-4">
+          <div class="flex flex-col xl:flex-row xl:items-start justify-between gap-4">
+            <div class="space-y-2 max-w-3xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="verdictBadge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide border"></span>
+                <span id="engineBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">Motore locale euristico</span>
+                <span id="subtitleMeta" class="text-xs text-slate-500 font-medium"></span>
+              </div>
+              <h2 id="analysisHeading" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"></h2>
+              <p id="analysisVerdictText" class="text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+
+            <div class="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
+              <button id="btnOpenGeminiModalMain" type="button"
+                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-fjord hover:bg-fjord-light text-white text-sm font-bold shadow-md transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <span>Esegui l'analisi in chat Gemini Hydrogen Medium</span>
+              </button>
+              <div class="flex flex-wrap gap-2 justify-center sm:justify-end">
+                <button id="btnRunApiAnalysis" type="button"
+                  class="hidden px-3.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+                  Analizza con API Gemini locale
+                </button>
+                <button id="btnSaveHistory" type="button"
+                  class="px-3.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-pine border border-teal-200 text-xs font-semibold transition">
+                  Salva nello Storico
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Prezzo totale</div>
+              <div id="kpiPrice" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">—</div>
+              <div id="kpiPriceSub" class="text-[11px] text-slate-500 mt-0.5 truncate"></div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Prezzo al m²</div>
+              <div id="kpiEurM2" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">—</div>
+              <div id="kpiAreaSub" class="text-[11px] text-slate-500 mt-0.5 truncate"></div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Imposta trasferimento</div>
+              <div id="kpiTax" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">—</div>
+              <div id="kpiTaxSub" class="text-[11px] text-slate-500 mt-0.5 truncate"></div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Anno &amp; Classe Energetica</div>
+              <div id="kpiYear" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">—</div>
+              <div id="kpiEnergy" class="text-[11px] text-slate-500 mt-0.5 truncate"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VANTAGGI & SVANTAGGI IN ALTO -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="nordic-card bg-teal-50/60 border-l-4 border-l-pine border-teal-200 p-5 space-y-3">
+            <h3 class="text-base font-bold text-teal-950 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-pine text-white flex items-center justify-center text-sm font-bold">✓</span>
+              <span>Vantaggi (Punti Forti)</span>
+            </h3>
+            <ul id="prosList" class="space-y-2 text-sm text-slate-800"></ul>
+          </div>
+
+          <div class="nordic-card bg-rose-50/60 border-l-4 border-l-rose-600 border-rose-200 p-5 space-y-3">
+            <h3 class="text-base font-bold text-rose-950 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center text-sm font-bold">!</span>
+              <span>Svantaggi &amp; Rischi (Punti Deboli)</span>
+            </h3>
+            <ul id="consList" class="space-y-2 text-sm text-slate-800"></ul>
+          </div>
+        </div>
+
+        <!-- Optional AI Report Output -->
+        <div id="aiReportCard" class="hidden nordic-card bg-indigo-50/40 border-indigo-200 p-5 space-y-2.5">
+          <h3 class="text-base font-bold text-indigo-950">Risultato API Gemini (locale)</h3>
+          <div id="aiReportBody" class="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed"></div>
+        </div>
+
+        <!-- Analisi Strutturale & Impiantistica -->
+        <div class="nordic-card p-5 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">Analisi Strutturale &amp; Impiantistica</h3>
+          <div id="structuralGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm"></div>
+        </div>
+
+        <!-- Analisi Finanziaria & Lavori Probabili -->
+        <div class="nordic-card p-5 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">Analisi Finanziaria &amp; Lavori Probabili</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                  <th class="py-2 pr-4 font-semibold">Voce</th>
+                  <th class="py-2 pr-4 font-semibold">Tipo</th>
+                  <th class="py-2 pr-4 font-semibold">Nota / Fonte</th>
+                  <th class="py-2 text-right font-semibold">Importo indicativo</th>
+                </tr>
+              </thead>
+              <tbody id="financialBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Contraddizioni -->
+        <div id="contradictionsCard" class="hidden nordic-card bg-amber-50/70 border-amber-200 p-5 space-y-2.5">
+          <h3 class="text-base font-bold text-amber-950">Contraddizioni rilevate nel testo</h3>
+          <ul id="contradictionsList" class="space-y-1.5 text-sm text-amber-950"></ul>
+        </div>
+
+        <!-- Red Flags & Dati Mancanti -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="nordic-card p-5 space-y-2.5">
+            <h3 class="text-base font-bold text-slate-900">Campanelli d'allarme (Red Flags)</h3>
+            <ul id="redFlagsList" class="space-y-1.5 text-sm text-slate-700"></ul>
+          </div>
+          <div class="nordic-card p-5 space-y-2.5">
+            <h3 class="text-base font-bold text-slate-900">Dati critici mancanti</h3>
+            <ul id="missingDataList" class="space-y-1.5 text-sm text-slate-700"></ul>
+          </div>
+        </div>
+
+        <!-- Domande per l'agente -->
+        <div class="nordic-card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">Domande scomode da fare al <em>välittäjä</em></h3>
+            <button id="btnCopyQuestions" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Copia domande</button>
+          </div>
+          <ol id="questionsList" class="list-decimal list-inside space-y-1.5 text-sm text-slate-800"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PACCHETTO PER GEMINI -->
+    <section id="tab-packet" class="tab-pane hidden space-y-4">
+      <div class="nordic-card p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Pacchetto per Gemini (Prompt Builder)</h2>
+            <p class="text-xs text-slate-500">Personalizza il tuo contesto qui sotto: il prompt si aggiorna in tempo reale.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnOpenGeminiModalTab" type="button"
+              class="px-4 py-2 rounded-xl bg-fjord hover:bg-fjord-light text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              Esegui l'analisi in chat Gemini Hydrogen Medium
+            </button>
+            <button id="btnCopyPromptTab" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold">Copia Prompt</button>
+            <button id="btnDownloadMdTab" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold">Scarica .md</button>
+            <button id="btnCopyJsonTab" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold">Copia JSON</button>
+            <button id="btnDownloadJsonTab" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold">Scarica .json</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nucleo familiare</label>
+            <select id="ctxFamily" class="ctx-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+              <option value="1 persona">1 persona</option>
+              <option value="2 persone" selected>2 persone</option>
+              <option value="3-4 persone">3–4 persone</option>
+              <option value="5+ persone">5+ persone</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Budget ristrutturazione</label>
+            <input id="ctxBudget" type="text" placeholder="es. 30 000 €"
+              class="ctx-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Uso previsto</label>
+            <select id="ctxUse" class="ctx-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+              <option value="Prima casa" selected>Prima casa</option>
+              <option value="Seconda casa / vacanze">Seconda casa / vacanze</option>
+              <option value="Investimento / affitto">Investimento / affitto</option>
+            </select>
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="ctxIncludeRaw" type="checkbox" checked class="ctx-control rounded border-slate-300 text-fjord focus:ring-fjord">
+              <span>Includi testo originale finlandese</span>
+            </label>
+          </div>
+        </div>
+
+        <pre id="packetPreview" class="code-scroll rounded-xl bg-slate-900 text-slate-100 p-4 text-xs font-mono whitespace-pre-wrap leading-relaxed"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 3: DATI ESTRATTI (MODIFICABILI) -->
+    <section id="tab-edit" class="tab-pane hidden space-y-4">
+      <div class="nordic-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Dati Estratti (Modificabili)</h2>
+            <p class="text-xs text-slate-500">Ogni modifica aggiorna in tempo reale sia l'analisi locale che il prompt per Gemini.</p>
+          </div>
+          <button id="btnResetEditToLocal" type="button" class="px-4 py-2 rounded-xl bg-fjord hover:bg-fjord-light text-white text-xs font-semibold">Aggiorna vista</button>
+        </div>
+        <div id="editFieldsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Testo originale finlandese</label>
+          <textarea id="editRawText" rows="7" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white p-3 text-xs font-mono"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STORICO & CONFRONTO -->
+    <section id="tab-history" class="tab-pane hidden space-y-4">
+      <div class="nordic-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Storico &amp; Confronto</h2>
+            <p class="text-xs text-slate-500">Immobili salvati localmente nel tuo browser (<code>localStorage</code>).</p>
+          </div>
+          <button id="btnClearHistory" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">Svuota storico</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                <th class="py-2 pr-3">Indirizzo</th>
+                <th class="py-2 pr-3">Prezzo</th>
+                <th class="py-2 pr-3">€/m²</th>
+                <th class="py-2 pr-3">Anno</th>
+                <th class="py-2 pr-3">Superficie</th>
+                <th class="py-2 pr-3">Terreno</th>
+                <th class="py-2 pr-3">Riscaldamento</th>
+                <th class="py-2 pr-3">Red Flags</th>
+                <th class="py-2 text-right">Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <p id="historyEmpty" class="text-sm text-slate-500 text-center py-6">Nessun immobile salvato nello storico.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: INVIA A GEMINI HYDROGEN MEDIUM -->
+  <div id="geminiModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-fjord text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-base font-bold text-slate-900 truncate">Invia a Gemini Hydrogen Medium</h2>
+            <p class="text-[11px] text-slate-500">I browser non consentono l'iniezione silenziosa in gemini.google.com: il prompt è pronto da incollare in 1 clic.</p>
+          </div>
+        </div>
+        <button id="btnCloseGeminiModal" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition" aria-label="Chiudi">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div id="modalCopyBadge" class="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold border flex items-center gap-2"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <div class="text-[10px] font-bold uppercase text-fjord">Passo 1</div>
+            <div class="text-xs font-semibold text-slate-900 mt-0.5">Apri la chat Gemini</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Usa il pulsante qui sotto per aprire gemini.google.com.</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <div class="text-[10px] font-bold uppercase text-fjord">Passo 2</div>
+            <div class="text-xs font-semibold text-slate-900 mt-0.5">Seleziona 4 Hydrogen / Medium</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Imposta il modello <strong>4 Hydrogen</strong> e ragionamento <strong>Medium</strong> (Thinking).</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <div class="text-[10px] font-bold uppercase text-fjord">Passo 3</div>
+            <div class="text-xs font-semibold text-slate-900 mt-0.5">Incolla e invia</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Premi <code>Ctrl+V</code> / <code>Cmd+V</code> nella chat e lancia l'analisi.</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Famiglia / Persone</label>
+            <select id="modalCtxFamily" class="modal-ctx-control w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
+              <option value="1 persona">1 persona</option>
+              <option value="2 persone" selected>2 persone</option>
+              <option value="3-4 persone">3–4 persone</option>
+              <option value="5+ persone">5+ persone</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Budget ristrutturazione</label>
+            <input id="modalCtxBudget" type="text" placeholder="es. 30 000 €"
+              class="modal-ctx-control w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Uso previsto</label>
+            <select id="modalCtxUse" class="modal-ctx-control w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs">
+              <option value="Prima casa" selected>Prima casa</option>
+              <option value="Seconda casa / vacanze">Seconda casa / vacanze</option>
+              <option value="Investimento / affitto">Investimento / affitto</option>
+            </select>
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="modalCtxIncludeRaw" type="checkbox" checked class="modal-ctx-control rounded border-slate-300 text-fjord">
+              <span>Testo originale FI</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-700">Anteprima esatta del prompt</label>
+          <textarea id="modalPromptTextarea" rows="9" readonly
+            class="w-full rounded-xl border border-slate-300 bg-slate-900 text-slate-100 p-3 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-fjord/40"></textarea>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap gap-2">
+          <button id="btnModalCopyPrompt" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold">Copia prompt</button>
+          <button id="btnModalDownloadMd" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold">Scarica .md</button>
+          <button id="btnModalDownloadTxt" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold">Scarica .txt</button>
+        </div>
+        <a href="https://gemini.google.com/app" target="_blank" rel="noopener"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-fjord hover:bg-fjord-light text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          <span>Apri Gemini in nuova scheda ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPOSTAZIONI API GEMINI OPZIONALE (SOLO LOCALE) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h2 class="text-sm font-bold text-slate-900">Chiave API Gemini (Opzionale)</h2>
+        <button id="btnCloseSettings" type="button" class="p-1 rounded-lg text-slate-500 hover:bg-slate-200">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-slate-600">
+        <p>Nessuna chiave API è inclusa nel codice sorgente. Se vuoi attivare l'analisi AI direttamente dall'app, inserisci la tua chiave personale: verrà salvata <strong>solo nel tuo browser</strong> (<code>localStorage</code>).</p>
+        <input id="apiKeyInput" type="password" placeholder="AIza..."
+          class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-fjord/30">
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnRemoveApiKey" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Rimuovi</button>
+          <button id="btnSaveApiKey" type="button" class="px-4 py-2 rounded-xl bg-fjord hover:bg-fjord-light text-white font-semibold">Salva localmente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. COSTANTI & ESEMPIO REALE (Degerbyntie 44, 10300 Raasepori - 24823769)
+    // =========================================================================
+    const STORAGE_HISTORY = 'casa_finlandia_history_v2';
+    const STORAGE_API_KEY = 'casa_finlandia_gemini_key';
+    const SAMPLE_URL = 'https://asunnot.oikotie.fi/myytavat-asunnot/raasepori/24823769';
+    const SAMPLE_RAW = `<annuncio n="1" id="oikotie-24823769">
+# Degerbyntie 44, 10300 Raasepori
+- Fonte: https://asunnot.oikotie.fi/myytavat-asunnot/raasepori/24823769
+
+## Dati normalizzati
+- Myyntihinta: 85 000 €
+- Velaton hinta: 85 000 €
+- Kiinnitykset: 100 000 €
+- Asuinpinta-ala: 120 m²
+- Kokonaispinta-ala: 190 m²
+- Tontin pinta-ala: 2,05 ha
+- Huoneita: 4
+- Kerroksia: 2
+- Rakennusvuosi: 1949
+- Rakennuksen tyyppi: Omakotitalo
+- Kunto: Tyydyttävä
+- Kiinteistötunnus: 710-603-1-7
+- Kiinteistövero: 307 € / vuosi
+- Tontin omistus: Oma
+- Energialuokka: Ei lain edellyttämää energiatodistusta
+
+## Kuvaus (FI)
+DEGERBY Monien mahdollisuuksien paikka maaseudulla mutta kuitenkin lähellä Karjaan keskustaa! Länsirinteessä ja omaan peltoalueeseen aukeava reilun 2 ha:n paikka, jossa tilava vuonna 1949 rakennettu 1 1/2-kerroksinen talo. Talossa mm. 2 toimivaa tulisijaa, 2 kylpyhuonetta ja kellarissa pesuhuone ja vanha sauna. Pihalla tilava ulkorakennus/vanha navetta, jossa autotalli, varasto ja ullakkotila. Ulkokatto uusittu 2020, salaojat 2022 ym. Heti vapaa.
+
+## Perustiedot
+- Sijainti: Degerbyntie 44, 10300 Raasepori
+- Kaupunginosa: Karjaa
+- Asuinpinta-ala: 120 m²
+- Pinta-alojen lisätiedot: Ei tarkistusmitattu (rekisteröity ennen 01.01.1992). Muut tilat noin 70 m² (kellarikerros), kokonaispinta-ala noin 190 m².
+- Huoneiston kokoonpano: 4 h,k, 2 kph, alkoveja+kellarikerros jossa pesuhuone ja sauna
+- Kylpyhuoneen varusteet: Kaksi kylpyhuonetta asuinkerroksissa ja pesuhuone kellarikerroksessa. Tarkempi tilakuvaus mainitsee yhteensä kolme kylpyhuonetta, yhden jokaisessa kerroksessa.
+- Tehdyt remontit: 09/2026: Vesipumppu uusittu. 2022: Salaojitus talon kolmelle sivulle. 2020: Ulkokatto uusittu tiilikatteella. Noin 1990: I kerroksen kylpyhuone uusittu. Noin 1982: Julkisivut uusittu ja lisäeristetty.
+- Kohde on: Kiinteistö
+- Muut rakennukset: Vanha navetta / ulkorakennus >= 60 m²
+- Muut kustannukset: Myydään velattomana; panttikirja siirtyy panttaamattomana ja velattomana ostajalle.
+
+## Talon ja tontin tiedot
+- Rakennusmateriaali: Puu
+- Perustus: Kellariperustus
+- Kattomateriaali: Harjakatto / Tiili
+- Ilmanvaihto: Painovoimainen ilmanvaihto
+- Maasto: Rinnetontti, kalliorinne ja pieni pelto
+- Lämmitys: Puu, Sähkö (sähköpatterilämmitys, pönttöuuni, puuhella)
+- Sähkönkulutus: noin 11 000 kWh/v (1 henkilön käytössä)
+- Kaavoitustiedot: Horsbäck–Läpp-osayleiskaava 2021 (ei rakennuslupien myöntämiseen)
+
+## Tekniset tiedot
+- Vesi ja jätevesi: Oma rengaskaivo (ei käytetty juomavetenä rautapitoisuuden takia, riittävyydestä ei tietoa)
+- Viemäröinti: Vanha saostussäiliö (päivitettävä seuraavan luvanvaraisen rakennustoimenpiteen yhteydessä, Raaseporin kaupunki 08/2026)
+
+## Venditore
+- Magnus Nyström, Aktia Kiinteistönvälitys Oy, Tammisaari
+</annuncio>`;
+
+    const EDIT_SCHEMA = [
+      { key: 'url', label: 'URL annuncio' },
+      { key: 'address', label: 'Indirizzo' },
+      { key: 'city', label: 'Comune (Kunta)' },
+      { key: 'propertyType', label: 'Tipologia (Tyyppi)' },
+      { key: 'legalForm', label: 'Forma giuridica (Kiinteistö / As. Oy)' },
+      { key: 'debtFreePrice', label: 'Velaton hinta (Totale)' },
+      { key: 'salesPrice', label: 'Myyntihinta' },
+      { key: 'debtShare', label: 'Velkaosuus / Yhtiölaina' },
+      { key: 'mortgages', label: 'Kiinnitykset (Ipoteche)' },
+      { key: 'propertyTax', label: 'Kiinteistövero (€/anno)' },
+      { key: 'livingArea', label: 'Asuinpinta-ala (m²)' },
+      { key: 'totalArea', label: 'Kokonaispinta-ala (m²)' },
+      { key: 'plotArea', label: 'Tontin pinta-ala' },
+      { key: 'plotOwnership', label: 'Tontin omistus (Oma / Vuokra)' },
+      { key: 'rooms', label: 'Huoneita (Stanze)' },
+      { key: 'floors', label: 'Kerroksia (Piani)' },
+      { key: 'buildYear', label: 'Rakennusvuosi (Anno)' },
+      { key: 'condition', label: 'Kunto (Stato)' },
+      { key: 'heating', label: 'Lämmitys (Riscaldamento)' },
+      { key: 'consumptionKwh', label: 'Consumo kWh/anno' },
+      { key: 'ventilation', label: 'Ilmanvaihto (Ventilazione)' },
+      { key: 'energyClass', label: 'Energialuokka' },
+      { key: 'cadastralId', label: 'Kiinteistötunnus' },
+      { key: 'agent', label: 'Välittäjä / Agenzia' },
+      { key: 'waterSewage', label: 'Vesi ja viemäröinti', full: true },
+      { key: 'renovationsDone', label: 'Tehdyt remontit', full: true },
+      { key: 'zoning', label: 'Kaavoitustiedot', full: true }
+    ];
+
+    let data = {};
+    let rawText = '';
+    let signals = [];
+    let contradictions = [];
+    let analysis = null;
+    let historyItems = [];
+    let attachedFile = null;
+    let userCtx = { family: '2 persone', budget: '', use: 'Prima casa', includeRaw: true };
+
+    // =========================================================================
+    // 2. UTILITY
+    // =========================================================================
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function showToast(msg, type = 'info') {
+      const colors = {
+        success: 'bg-pine text-white',
+        error: 'bg-rose-700 text-white',
+        warning: 'bg-amber-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-item pointer-events-auto rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-lg ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      const box = document.getElementById('toastContainer');
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3000);
+    }
+
+    async function copyReliable(text, targetTextarea = null) {
+      if (!text) return false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {}
+      }
+      const ta = targetTextarea || document.createElement('textarea');
+      const isTemp = !targetTextarea;
+      if (isTemp) {
+        ta.value = text;
+        ta.setAttribute('style', 'position:fixed;top:0;left:0;width:2px;height:2px;opacity:0.01;');
+        document.body.appendChild(ta);
+      }
+      let ok = false;
+      try {
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        ok = document.execCommand('copy');
+      } catch (e) { ok = false; }
+      if (isTemp) ta.remove();
+      return ok;
+    }
+
+    function downloadFile(name, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Scaricato: ${name}`, 'success');
+    }
+
+    function parseNum(v) {
+      if (v === null || v === undefined) return NaN;
+      const m = String(v).replace(/\s/g, '').replace(/€/g, '').replace(',', '.').match(/-?\d+(?:\.\d+)?/);
+      return m ? parseFloat(m[0]) : NaN;
+    }
+
+    function fmtEur(n) {
+      return Number.isFinite(n) ? Math.round(n).toLocaleString('it-IT') + ' €' : '—';
+    }
+
+    // =========================================================================
+    // 3. BOOKMARKLET 1-CLICK (Senza # o %, overlay Copia / Scarica .txt)
+    // =========================================================================
+    function buildBookmarkletCode() {
+      return `javascript:(function(){try{var d=document,u=location.href,N=String.fromCharCode(10),H=String.fromCharCode(35),g=function(e){return e?(e.innerText||e.textContent||'').replace(/\\s+/g,' ').trim():'';},L=[];L.push('<annuncio fonte="'+u+'">');L.push(H+' '+g(d.querySelector('h1')||d.querySelector('title')));L.push('- Fonte: '+u);var ld=[];d.querySelectorAll('script[type="application/ld+json"]').forEach(function(s){var v=(s.textContent||'').trim();if(v)ld.push(v);});if(ld.length){L.push(N+H+H+' JSON-LD');ld.forEach(function(x){L.push(x.slice(0,2500));});}var bt=d.body.innerText||'',cm=bt.match(/Velaton hinta\\s*[:\\n]?\\s*(\\d[\\d\\s\\u00a0]*\\u20ac?)/i);if(cm){L.push(N+H+H+' Calcolatore mutuo');L.push('- Velaton hinta: '+cm[1].trim());}var R=[];d.querySelectorAll('dt').forEach(function(t){var x=t.nextElementSibling;if(x&&x.tagName==='DD')R.push('- '+g(t)+': '+g(x));});d.querySelectorAll('tr').forEach(function(r){var t=r.querySelector('th'),x=r.querySelector('td');if(t&&x)R.push('- '+g(t)+': '+g(x));});d.querySelectorAll('.info-table__row,.details-grid__item').forEach(function(r){var k=r.querySelector('.info-table__title,.details-grid__item-title'),v=r.querySelector('.info-table__value,.details-grid__item-value');if(k&&v)R.push('- '+g(k)+': '+g(v));});if(R.length){L.push(N+H+H+' Scheda tecnica estratta');L.push(R.join(N));}L.push(N+H+H+' Testo pagina (lingua originale FI)');L.push(bt.slice(0,18000));L.push('</annuncio>');var out=L.join(N);var cp=function(a){var r=false;try{a.focus();a.select();a.setSelectionRange(0,a.value.length);r=d.execCommand('copy');}catch(e){}return r;};var old=d.getElementById('cf-bm-box');if(old)old.remove();var b=d.createElement('div');b.id='cf-bm-box';b.setAttribute('style','box-sizing:border-box;position:fixed;top:16px;right:16px;width:360px;max-width:92vw;background:white;color:black;border:2px solid rgb(30,58,95);border-radius:10px;padding:12px;z-index:2147483647;box-shadow:0 10px 30px rgba(0,0,0,0.25);font:13px/1.4 sans-serif;');var m=d.createElement('div');m.setAttribute('style','font-weight:700;margin-bottom:8px;');var ta=d.createElement('textarea');ta.value=out;ta.setAttribute('style','width:332px;max-width:85vw;height:120px;box-sizing:border-box;font:11px monospace;border:1px solid rgb(203,213,225);border-radius:6px;padding:6px;margin-bottom:8px;user-select:text;-webkit-user-select:text;background:rgb(248,250,252);color:black;');var br=d.createElement('div');br.setAttribute('style','display:flex;gap:6px;');var dn=function(s){m.style.color=s?'rgb(22,101,52)':'rgb(153,27,27)';m.textContent=s?'Copiati '+out.length+' caratteri!':'Copia bloccata ('+out.length+' car.) - clicca Copia o Ctrl+C';if(!s){ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);}};var bc=d.createElement('button');bc.textContent='Copia';bc.setAttribute('style','flex:1;padding:7px;background:rgb(30,58,95);color:white;border:0;border-radius:6px;cursor:pointer;font-weight:600;');bc.onclick=function(){if(cp(ta)){dn(true);}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out).then(function(){dn(true);},function(){dn(false);});}else{dn(false);}};var bd=d.createElement('button');bd.textContent='Scarica .txt';bd.setAttribute('style','flex:1;padding:7px;background:rgb(15,118,110);color:white;border:0;border-radius:6px;cursor:pointer;font-weight:600;');bd.onclick=function(){var a=d.createElement('a'),o=URL.createObjectURL(new Blob([out],{type:'text/plain;charset=utf-8'})),i=u.match(/(\\d{6,})/);a.href=o;a.download='annuncio_'+(i?i[1]:'immobile')+'.txt';d.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(o);},1000);};var bx=d.createElement('button');bx.textContent='Chiudi';bx.setAttribute('style','padding:7px 10px;background:rgb(226,232,240);color:black;border:0;border-radius:6px;cursor:pointer;');bx.onclick=function(){b.remove();};br.appendChild(bc);br.appendChild(bd);br.appendChild(bx);b.appendChild(m);b.appendChild(ta);b.appendChild(br);d.body.appendChild(b);var ok=cp(ta);dn(ok);if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out).then(function(){dn(true);},function(){});}}catch(e){alert('Errore: '+e.message);}})();`;
+    }
+
+    // =========================================================================
+    // 4. PARSING ENGINE (Finlandese originale)
+    // =========================================================================
+    function norm(s) {
+      return String(s || '')
+        .replace(/\r\n/g, '\n')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&sup2;/gi, '²')
+        .replace(/[\u00a0\u202f\u2009\t]+/g, ' ')
+        .replace(/m\s*(?:\^2|2|²)/gi, 'm²')
+        .replace(/[ ]{2,}/g, ' ')
+        .trim();
+    }
+
+    function cleanPrice(v) {
+      const c = norm(v).replace(/[*|`]+/g, '').trim();
+      if (!/\d/.test(c)) return '';
+      return c.includes('€') ? c.replace(/\s*€/, ' €') : `${c} €`;
+    }
+
+    function cleanArea(v) {
+      const c = norm(v).replace(/[*|`]+/g, '').trim();
+      if (!/\d/.test(c)) return '';
+      return /m²|ha/i.test(c) ? c : `${c} m²`;
+    }
+
+    function pickLabel(lines, labels) {
+      const strip = s => s.replace(/^[-*•]\s*/, '').replace(/[*|`]+/g, '').trim();
+      for (let i = 0; i < lines.length; i++) {
+        const line = strip(lines[i]);
+        if (!line) continue;
+        for (const l of labels) {
+          const e = l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const m = line.match(new RegExp(`^${e}\\s*(?::|\\s{2,})\\s*(.+)$`, 'i'));
+          if (m && m[1]) return norm(m[1]);
+          if (new RegExp(`^${e}\\s*:?$`, 'i').test(line)) {
+            for (let j = i + 1; j <= Math.min(i + 2, lines.length - 1); j++) {
+              const nv = norm(strip(lines[j]));
+              if (nv && nv.length < 300) return nv;
+            }
+          }
+        }
+      }
+      return '';
+    }
+
+    function parseListing(input, urlHint = '') {
+      rawText = input || '';
+      let text = input || '';
+      const out = { url: urlHint || '' };
+
+      if (/<html|<\/div|application\/ld\+json/i.test(input)) {
+        const doc = new DOMParser().parseFromString(input, 'text/html');
+        doc.querySelectorAll('script[type="application/ld+json"]').forEach(s => {
+          try {
+            const obj = JSON.parse(s.textContent);
+            const items = Array.isArray(obj) ? obj : [obj];
+            items.forEach(it => {
+              if (it.offers?.price && !out.debtFreePrice) out.debtFreePrice = cleanPrice(it.offers.price);
+              if (it.floorSize?.value && !out.livingArea) out.livingArea = cleanArea(`${it.floorSize.value} ${it.floorSize.unitText || 'm²'}`);
+              if (it.address?.streetAddress && !out.address) out.address = it.address.streetAddress;
+              if (it.address?.addressLocality && !out.city) out.city = it.address.addressLocality;
+            });
+          } catch (e) {}
+        });
+        const pairs = [];
+        doc.querySelectorAll('dt').forEach(dt => {
+          const dd = dt.nextElementSibling;
+          if (dd && dd.tagName === 'DD') pairs.push(`${norm(dt.textContent)}: ${norm(dd.textContent)}`);
+        });
+        doc.querySelectorAll('tr').forEach(tr => {
+          const th = tr.querySelector('th'), td = tr.querySelector('td');
+          if (th && td) pairs.push(`${norm(th.textContent)}: ${norm(td.textContent)}`);
+        });
+        doc.querySelectorAll('script,style,noscript,svg').forEach(e => e.remove());
+        text = pairs.join('\n') + '\n' + (doc.body?.innerText || doc.body?.textContent || '');
+      }
+
+      const lines = text.replace(/\r\n/g, '\n').replace(/[\u00a0\u202f\u2009]+/g, ' ').split('\n');
+      if (!out.url) {
+        const um = text.match(/https?:\/\/(?:asunnot\.oikotie\.fi|www\.etuovi\.com)[^\s"<>]+/i);
+        if (um) out.url = um[0];
+      }
+
+      const map = {
+        address: [['Sijainti', 'Osoite', 'indirizzo'], norm],
+        city: [['Kunta', 'Kaupunki', 'Postitoimipaikka'], norm],
+        propertyType: [['Rakennuksen tyyppi', 'Talotyyppi', 'Asuntotyyppi'], norm],
+        legalForm: [['Kohde on'], norm],
+        debtFreePrice: [['Velaton hinta', 'Velaton myyntihinta'], cleanPrice],
+        salesPrice: [['Myyntihinta', 'Kauppahinta'], cleanPrice],
+        debtShare: [['Velkaosuus', 'Lainaosuus', 'Yhtiölaina'], cleanPrice],
+        mortgages: [['Kiinnitykset'], norm],
+        propertyTax: [['Kiinteistövero'], v => cleanPrice(v).replace(/\/.*$/, '').trim()],
+        livingArea: [['Asuinpinta-ala', 'Huoneistoala'], cleanArea],
+        totalArea: [['Kokonaispinta-ala'], cleanArea],
+        plotArea: [['Tontin pinta-ala', 'Tontin koko'], norm],
+        plotOwnership: [['Tontin omistus'], norm],
+        rooms: [['Huoneita', 'Huoneluku'], norm],
+        floors: [['Kerroksia', 'Kerroksien lukumäärä'], norm],
+        buildYear: [['Rakennusvuosi', 'Käyttöönottovuosi'], norm],
+        condition: [['Kunto'], norm],
+        heating: [['Lämmitys'], norm],
+        consumptionKwh: [['Sähkönkulutus', 'Kokonaissähkön kulutus'], norm],
+        ventilation: [['Ilmanvaihto'], norm],
+        energyClass: [['Energialuokka', 'Energiatodistus'], norm],
+        cadastralId: [['Kiinteistötunnus'], norm],
+        renovationsDone: [['Tehdyt remontit', 'Tehdyt korjaukset'], norm],
+        zoning: [['Kaavoitustiedot', 'Kaavatilanne'], norm]
+      };
+
+      for (const [k, [labels, fn]] of Object.entries(map)) {
+        if (!out[k]) {
+          const val = pickLabel(lines, labels);
+          if (val) {
+            const cv = fn(val);
+            if (cv) out[k] = cv;
+          }
+        }
+      }
+
+      const vesi = pickLabel(lines, ['Vesi ja jätevesi']);
+      const viem = pickLabel(lines, ['Viemäröinti']);
+      if (vesi || viem) out.waterSewage = [vesi, viem ? `Fognatura: ${viem}` : ''].filter(Boolean).join(' | ');
+
+      const agentM = text.match(/##\s*Venditore\s*\n+[-*•]?\s*(.+)/i);
+      if (agentM) out.agent = norm(agentM[1]);
+
+      if (!out.propertyType) {
+        const tm = text.match(/\b(Omakotitalo|Rivitalo|Kerrostalo|Paritalo|Erillistalo|Luhtitalo)\b/i);
+        if (tm) out.propertyType = tm[1];
+      }
+      if (!out.legalForm && out.propertyType) out.legalForm = /omakotitalo/i.test(out.propertyType) ? 'Kiinteistö' : 'As. Oy';
+
+      const hasDebt = out.debtShare && /\d/.test(out.debtShare) && !/^0\s*€?$/.test(out.debtShare.trim());
+      if (out.salesPrice && !out.debtFreePrice && !hasDebt) out.debtFreePrice = out.salesPrice;
+      if (out.debtFreePrice && !out.salesPrice && !hasDebt) out.salesPrice = out.debtFreePrice;
+
+      data = out;
+      detectSignals(text, out);
+      analysis = runLocalAnalysis(out, text);
+      document.getElementById('aiReportCard').classList.add('hidden');
+      renderAll();
+    }
+
+    function detectSignals(text, d) {
+      const sig = [];
+      const rules = [
+        [/valesokkeli/i, 'Rischio strutturale: valesokkeli (falso zoccolo)', 'Rakennus'],
+        [/tasakatto/i, 'Rischio tetto piano (tasakatto)', 'Katto'],
+        [/piiloputk/i, 'Tubazioni incassate/nascoste (piiloputket)', 'Tekniikka'],
+        [/asbesti/i, 'Possibile presenza di amianto (asbesti)', 'Materiaalit'],
+        [/kosteus|home/i, 'Segnalazione umidità o muffa (kosteus/home)', 'Kunto'],
+        [/saostussäiliö|umpisäiliö|jätevesijärjestelmä/i, 'Scarico autonomo (saostussäiliö/jätevesijärjestelmä): verifica conformità', 'Viemäröinti'],
+        [/rengaskaivo|rautapitoisuud|riittävyyd/i, 'Pozzo (rengaskaivo): possibile ferro elevato o portata non garantita', 'Vesi'],
+        [/ei tarkistusmitattu|ennen\s*0?1\.0?1\.1992/i, 'Superficie non misurata ufficialmente (ei tarkistusmitattu / pre-1992)', 'Pinta-ala'],
+        [/energiatodistus.*puuttuu|ei lain edellyttämää energiatodistusta/i, 'Certificato energetico obbligatorio mancante (energiatodistus)', 'Energia'],
+        [/vuokratontti/i, 'Terreno in affitto (vuokratontti): verifica scadenza e canone', 'Tontti'],
+        [/salaojit.*kolmelle sivulle/i, 'Drenaggio (salaojitus) eseguito solo su 3 lati', 'Salaojat'],
+        [/1990|198\d/.test(d.renovationsDone || '') && /kylpyhuone/i.test(d.renovationsDone || '') ? /.*/ : /$^/, 'Bagno/zona umida (märkätilat) pre-1999: senza impermeabilizzazione moderna (vedeneristys)', 'Märkätilat'],
+        [/painovoimainen ilmanvaihto/i, 'Ventilazione naturale (painovoimainen): rischio condensa', 'Ilmanvaihto'],
+        [/sähköpatterilämmitys|suora sähkölämmitys/i, 'Riscaldamento elettrico diretto (sähköpatterilämmitys)', 'Lämmitys'],
+        [/öljylämmitys/i, 'Riscaldamento a gasolio (öljylämmitys)', 'Lämmitys'],
+        [/kalliorinne|moreeni/i, 'Suolo roccioso/morenico: verifica Radon (radonmittaus)', 'Maasto']
+      ];
+      rules.forEach(([re, msg, src]) => { if (re.test(text)) sig.push({ msg, src }); });
+
+      const contr = [];
+      if (/1\s*1\/2|1½/i.test(text) && String(d.floors || '').trim() === '2') {
+        contr.push('Piani discordanti: la descrizione indica 1½ piani (1 1/2-kerroksinen), mentre la scheda riporta 2 piani.');
+      }
+      if (/2\s*kph|kaksi kylpyhuonetta/i.test(text) && /kolme kylpyhuonetta/i.test(text)) {
+        contr.push('Bagni discordanti: sommario indica 2 bagni + pesuhuone in seminterrato, la scheda dettagliata cita 3 bagni totali (uno per piano).');
+      }
+
+      signals = sig;
+      contradictions = contr;
+    }
+
+    // =========================================================================
+    // 5. ANALISI LOCALE EURISTICA
+    // =========================================================================
+    function runLocalAnalysis(d, text) {
+      const price = parseNum(d.debtFreePrice || d.salesPrice) || 0;
+      const area = parseNum(d.livingArea) || 0;
+      const isKiinteisto = /kiinteistö|omakotitalo/i.test(`${d.legalForm || ''} ${d.propertyType || ''}`);
+      const taxRate = isKiinteisto ? 0.03 : 0.015;
+      const taxEur = Math.round(price * taxRate);
+      const eurM2 = area > 0 && price > 0 ? Math.round(price / area) : NaN;
+
+      const pros = [];
+      const cons = [];
+      const rows = [
+        { item: 'Prezzo d\'acquisto (Velaton hinta)', type: 'Acquisto', note: 'Da annuncio', amount: fmtEur(price) },
+        { item: `Imposta di trasferimento (Varainsiirtovero ${(taxRate * 100).toFixed(1).replace('.', ',')}%)`, type: 'Tassa', note: isKiinteisto ? 'Kiinteistö (3%)' : 'As. Oy (1,5%)', amount: fmtEur(taxEur) }
+      ];
+
+      if (/ulkokatto uusittu.*20\d\d/i.test(text)) pros.push('[Annuncio] Copertura tetto (ulkokatto) già rifatta di recente: una voce di spesa maggiore è già coperta.');
+      if (/oma/i.test(d.plotOwnership || '')) pros.push(`[Annuncio] Terreno di proprietà (oma tontti)${d.plotArea ? ' di ' + d.plotArea : ''}: nessun affitto suolo.`);
+      if (/pönttöuuni|puuhella|tulisija|takka/i.test(text)) pros.push('[Annuncio] Presenza di riscaldamento ausiliario a legna funzionante (tulisija / puuhella).');
+      if (/kiinnitykset/i.test(text) && /panttikirja/i.test(text)) pros.push('[Deduzione] Ipoteche iscritte (kiinnitykset) già pronte e trasferibili libere: risparmio burocratico in caso di mutuo.');
+      if (parseInt(d.buildYear, 10) > 0 && parseInt(d.buildYear, 10) < 1960) pros.push(`[Deduzione] Epoca ${d.buildYear}: struttura in legno massiccio, generalmente priva dei vizi anni '60-'80 (valesokkeli).`);
+
+      let extra = 0;
+      if (/saostussäiliö/i.test(text)) {
+        cons.push('[Critico | Annuncio] Fognatura (saostussäiliö) da adeguare al prossimo intervento soggetto a permesso edilizio.');
+        rows.push({ item: 'Adeguamento fognatura (jätevesijärjestelmä)', type: 'Lavoro probabile', note: 'Stima mercato FI', amount: '12.000 – 20.000 €' });
+        extra += 15000;
+      }
+      if (/rengaskaivo/i.test(text) && /rauta|riittävyyd/i.test(text)) {
+        cons.push('[Critico | Annuncio] Pozzo (rengaskaivo) con ferro elevato e portata estiva non garantita.');
+        rows.push({ item: 'Filtrazione o nuovo pozzo (porakaivo)', type: 'Lavoro probabile', note: 'Stima prudenziale', amount: '4.000 – 12.000 €' });
+        extra += 8000;
+      }
+      if (/salaojit.*kolmelle sivulle/i.test(text)) cons.push('[Alto | Annuncio] Drenaggio (salaojitus) rifatto solo su 3 lati: possibile spinta idrica sul quarto lato.');
+      if (/1990/.test(d.renovationsDone || '') && /kylpyhuone/i.test(d.renovationsDone || '')) {
+        cons.push('[Alto | Deduzione] Bagni/zone umide pre-1999: assenza di impermeabilizzazione moderna (vedeneristys).');
+        rows.push({ item: 'Ristrutturazione bagni (märkätilat)', type: 'Lavoro probabile', note: 'Stima 1–2 bagni', amount: '15.000 – 30.000 €' });
+        extra += 20000;
+      }
+      if (/sähköpatterilämmitys/i.test(text)) {
+        cons.push('[Alto | Annuncio] Riscaldamento elettrico diretto (sähköpatterilämmitys): costoso in inverno senza pompa di calore.');
+        rows.push({ item: 'Pompa di calore aria-aria (ilmalämpöpumppu)', type: 'Lavoro probabile', note: '1–2 unità', amount: '2.500 – 5.000 €' });
+        extra += 3500;
+      }
+      if (/painovoimainen/i.test(text)) cons.push('[Medio | Annuncio] Ventilazione naturale (painovoimainen ilmanvaihto): possibile condensa/aria viziata.');
+      if (/ei lain edellyttämää energiatodistusta/i.test(text)) cons.push('[Medio | Annuncio] Manca il certificato energetico obbligatorio per legge (energiatodistus).');
+
+      const taxYear = parseNum(d.propertyTax);
+      if (Number.isFinite(taxYear)) rows.push({ item: 'Imposta immobiliare (Kiinteistövero)', type: 'Ricorrente', note: 'Da annuncio', amount: `${fmtEur(taxYear)}/anno` });
+
+      const structural = [
+        { title: 'Involucro & Epoca', body: `Anno ${d.buildYear || 'N/D'}, tipo ${d.propertyType || 'N/D'}. Lavori: ${d.renovationsDone || 'non specificati'}.` },
+        { title: 'Terreno & Radon', body: `Terreno ${d.plotArea || 'N/D'} (${d.plotOwnership || 'N/D'}). ${/kallio/i.test(text) ? 'Terreno roccioso: raccomandata misurazione Radon.' : 'Verificare tipo di suolo.'}` },
+        { title: 'Riscaldamento & Ventilazione', body: `${d.heating || 'N/D'} | Ventilazione: ${d.ventilation || 'N/D'} | Consumi: ${d.consumptionKwh || 'N/D'}.` },
+        { title: 'Acqua & Fognature', body: d.waterSewage || 'Dati non presenti nell\'annuncio.' }
+      ];
+
+      const hasCrit = cons.some(c => c.startsWith('[Critico'));
+      return {
+        verdictLabel: hasCrit ? 'Fattibile con riserva' : 'Buon compromesso',
+        verdictTone: hasCrit ? 'amber' : 'teal',
+        summary: `Prezzo d'ingresso ${fmtEur(price)}${Number.isFinite(eurM2) ? ' (' + eurM2.toLocaleString('it-IT') + ' €/m²)' : ''}. Considerando tasse (${fmtEur(taxEur)}) e lavori probabili stimati, il budget reale complessivo si avvicina a ${fmtEur(price + taxEur + extra)}.`,
+        pros: pros.length ? pros : ['Nessun vantaggio tecnico esplicito estratto dal testo.'],
+        cons: cons.length ? cons : ['Dati insufficienti per escludere rischi tecnici.'],
+        structural,
+        financialRows: rows,
+        missing: [
+          'Perizia tecnica recente (kuntotarkastusraportti, standard KH 90-00394).',
+          'Età delle tubazioni (käyttövesiputket/viemärit) e impianto elettrico (sähköt).',
+          'Misurazione Radon (radonmittaus).',
+          'Stato strutturale di eventuali annessi/fienile (ulkorakennus).'
+        ],
+        questions: [
+          'Esiste una perizia tecnica recente (kuntotarkastusraportti, KH 90-00394) o posso subordinare l\'offerta al suo esito?',
+          'Perché il drenaggio (salaojitus) è stato eseguito solo su 3 lati e quale lato è rimasto scoperto?',
+          'A quando risalgono il rifacimento delle tubazioni (putket), dell\'impianto elettrico (sähköt) e degli infissi?',
+          'Avete un parere comunale o un preventivo per l\'adeguamento della fognatura (jätevesijärjestelmä)?',
+          'Esiste un\'analisi recente dell\'acqua del pozzo (vesinäyte) e la portata regge nei mesi estivi?'
+        ],
+        taxEur,
+        eurM2,
+        price
+      };
+    }
+
+    // =========================================================================
+    // 6. GENERATORE PROMPT PER GEMINI HYDROGEN MEDIUM
+    // =========================================================================
+    function buildGeminiPrompt() {
+      const normalized = Object.entries(data)
+        .filter(([, v]) => v)
+        .map(([k, v]) => `- ${k}: ${v}`)
+        .join('\n') || '- Nessun dato estratto';
+
+      const sigText = signals.length
+        ? signals.map(s => `- ${s.msg} [campo: ${s.src}]`).join('\n')
+        : '- Nessun segnale critico rilevato';
+
+      const contrText = contradictions.length
+        ? contradictions.map(c => `- ${c}`).join('\n')
+        : '- Nessuna contraddizione rilevata';
+
+      const ctxLines = [
+        `- Nucleo familiare: ${userCtx.family}`,
+        userCtx.budget ? `- Budget extra ristrutturazione: ${userCtx.budget}` : null,
+        `- Uso previsto: ${userCtx.use}`
+      ].filter(Boolean).join('\n');
+
+      const rawSection = userCtx.includeRaw
+        ? `\n## Testo originale (FI)\n${rawText || '(non fornito)'}\n`
+        : '';
+
+      return `Sei un consulente immobiliare senior e perito tecnico che conosce a fondo il mercato e le regole edilizie finlandesi (anno di riferimento: 2026).
+Usa un tono realistico, oggettivo e da avvocato del diavolo: niente linguaggio da agente immobiliare.
+Rispondi in italiano mantenendo i termini tecnici finlandesi tra parentesi.
+Distingui sempre in modo esplicito ciò che è **[Annuncio]** (scritto) da ciò che è **[Deduzione]** (valutazione tecnica). Segnala i dati mancanti.
+
+Per questo annuncio fornisci:
+1. **Verdetto immediato** e **Vantaggi / Svantaggi** in evidenza subito in alto
+2. **Analisi strutturale e impiantistica** (riskirakenteet, drenaggi salaojat, märkätilat pre-1999, Radon, riscaldamento, ventilazione, acqua/fognature)
+3. **Analisi finanziaria e lavori probabili** (varainsiirtovero, costi ricorrenti, budget reale stimato in €)
+4. **Contraddizioni nel testo** e **dati mancanti**
+5. **Domande scomode da fare al välittäjä**
+
+## Contesto acquirente
+${ctxLines}
+
+<annuncio>
+# ${data.address || 'Annuncio immobiliare finlandese'}
+- Fonte: ${data.url || 'non indicato'}
+
+## Dati normalizzati
+${normalized}
+
+## Segnali rilevati per parole chiave
+${sigText}
+
+## Contraddizioni rilevate
+${contrText}${rawSection}</annuncio>`;
+    }
+
+    // Analisi opzionale via API Gemini (solo se l'utente ha inserito la propria chiave locale)
+    async function runApiAnalysis() {
+      const apiKey = localStorage.getItem(STORAGE_API_KEY);
+      if (!apiKey) {
+        document.getElementById('settingsModal').classList.remove('hidden');
+        return;
+      }
+      const btn = document.getElementById('btnRunApiAnalysis');
+      btn.disabled = true;
+      btn.textContent = 'Analisi API in corso...';
+      try {
+        const parts = [{ text: buildGeminiPrompt() }];
+        if (attachedFile && attachedFile.base64) {
+          parts.push({ inlineData: { mimeType: attachedFile.mimeType, data: attachedFile.base64 } });
+        }
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const text = json.candidates?.[0]?.content?.parts?.[0]?.text || 'Nessuna risposta ricevuta.';
+        document.getElementById('aiReportBody').textContent = text;
+        document.getElementById('aiReportCard').classList.remove('hidden');
+        document.getElementById('engineBadge').textContent = 'Analisi API Gemini';
+        showToast('Analisi API Gemini completata!', 'success');
+      } catch (e) {
+        showToast(`Errore API Gemini: ${e.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Analizza con API Gemini locale';
+      }
+    }
+
+    // =========================================================================
+    // 7. MODALE "INVIA A GEMINI HYDROGEN MEDIUM"
+    // =========================================================================
+    async function openGeminiModal() {
+      syncContextControls();
+      const prompt = buildGeminiPrompt();
+      const ta = document.getElementById('modalPromptTextarea');
+      ta.value = prompt;
+      document.getElementById('geminiModal').classList.remove('hidden');
+
+      const ok = await copyReliable(prompt, ta);
+      const badge = document.getElementById('modalCopyBadge');
+      if (ok) {
+        badge.className = 'rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold border bg-teal-50 text-pine border-teal-200 flex items-center gap-2';
+        badge.textContent = `✓ Prompt copiato automaticamente negli appunti (${prompt.length.toLocaleString('it-IT')} caratteri)! Pronto per Ctrl+V in Gemini.`;
+      } else {
+        badge.className = 'rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold border bg-amber-50 text-amber-800 border-amber-200 flex items-center gap-2';
+        badge.textContent = '⚠ Copia automatica bloccata dal browser: clicca "Copia prompt" oppure premi Ctrl+C sul riquadro qui sotto.';
+      }
+    }
+
+    function closeGeminiModal() {
+      document.getElementById('geminiModal').classList.add('hidden');
+    }
+
+    function syncContextControls(source = null) {
+      if (source === 'tab') {
+        userCtx.family = document.getElementById('ctxFamily').value;
+        userCtx.budget = document.getElementById('ctxBudget').value.trim();
+        userCtx.use = document.getElementById('ctxUse').value;
+        userCtx.includeRaw = document.getElementById('ctxIncludeRaw').checked;
+      } else if (source === 'modal') {
+        userCtx.family = document.getElementById('modalCtxFamily').value;
+        userCtx.budget = document.getElementById('modalCtxBudget').value.trim();
+        userCtx.use = document.getElementById('modalCtxUse').value;
+        userCtx.includeRaw = document.getElementById('modalCtxIncludeRaw').checked;
+      }
+      document.getElementById('ctxFamily').value = userCtx.family;
+      document.getElementById('ctxBudget').value = userCtx.budget;
+      document.getElementById('ctxUse').value = userCtx.use;
+      document.getElementById('ctxIncludeRaw').checked = userCtx.includeRaw;
+      document.getElementById('modalCtxFamily').value = userCtx.family;
+      document.getElementById('modalCtxBudget').value = userCtx.budget;
+      document.getElementById('modalCtxUse').value = userCtx.use;
+      document.getElementById('modalCtxIncludeRaw').checked = userCtx.includeRaw;
+
+      const p = buildGeminiPrompt();
+      document.getElementById('packetPreview').textContent = p;
+      document.getElementById('modalPromptTextarea').value = p;
+    }
+
+    function updateApiUi() {
+      const hasKey = Boolean(localStorage.getItem(STORAGE_API_KEY));
+      document.getElementById('btnRunApiAnalysis').classList.toggle('hidden', !hasKey);
+    }
+
+    // =========================================================================
+    // 8. RENDERING UI & STORICO
+    // =========================================================================
+    function renderAll() {
+      renderAnalysis();
+      syncEditForm();
+      syncContextControls();
+      renderHistory();
+      updateApiUi();
+    }
+
+    function renderAnalysis() {
+      const empty = document.getElementById('emptyState');
+      const wrap = document.getElementById('analysisWrap');
+      if (!analysis) {
+        empty.classList.remove('hidden');
+        wrap.classList.add('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      wrap.classList.remove('hidden');
+
+      const vBadge = document.getElementById('verdictBadge');
+      vBadge.textContent = analysis.verdictLabel;
+      vBadge.className = `px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide border ${
+        analysis.verdictTone === 'amber'
+          ? 'bg-amber-100 text-amber-800 border-amber-200'
+          : 'bg-teal-100 text-pine border-teal-200'
+      }`;
+
+      document.getElementById('subtitleMeta').textContent = [data.propertyType, data.buildYear, data.city].filter(Boolean).join(' • ');
+      document.getElementById('analysisHeading').textContent = data.address || data.city || 'Immobile analizzato';
+      document.getElementById('analysisVerdictText').textContent = analysis.summary;
+
+      document.getElementById('kpiPrice').textContent = fmtEur(analysis.price);
+      document.getElementById('kpiPriceSub').textContent = data.salesPrice ? `Myyntihinta: ${data.salesPrice}` : '';
+      document.getElementById('kpiEurM2').textContent = Number.isFinite(analysis.eurM2) ? `${analysis.eurM2.toLocaleString('it-IT')} €/m²` : '—';
+      document.getElementById('kpiAreaSub').textContent = [data.livingArea, data.totalArea ? `tot. ${data.totalArea}` : ''].filter(Boolean).join(' / ');
+      document.getElementById('kpiTax').textContent = fmtEur(analysis.taxEur);
+      document.getElementById('kpiTaxSub').textContent = /kiinteistö|omakotitalo/i.test(`${data.legalForm || ''} ${data.propertyType || ''}`) ? 'Kiinteistö (3%)' : 'As. Oy (1,5%)';
+      document.getElementById('kpiYear').textContent = data.buildYear || '—';
+      document.getElementById('kpiEnergy').textContent = data.energyClass || 'Energialuokka N/D';
+
+      document.getElementById('prosList').innerHTML = analysis.pros.map(p => `<li class="flex items-start gap-2"><span class="text-pine font-bold">✓</span><span>${esc(p)}</span></li>`).join('');
+      document.getElementById('consList').innerHTML = analysis.cons.map(c => `<li class="flex items-start gap-2"><span class="text-rose-600 font-bold">!</span><span>${esc(c)}</span></li>`).join('');
+
+      document.getElementById('structuralGrid').innerHTML = analysis.structural.map(s => `
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="text-xs font-bold uppercase text-fjord mb-1">${esc(s.title)}</div>
+          <p class="text-xs sm:text-sm text-slate-700">${esc(s.body)}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('financialBody').innerHTML = analysis.financialRows.map(r => `
+        <tr>
+          <td class="py-2 pr-4 font-medium text-slate-900">${esc(r.item)}</td>
+          <td class="py-2 pr-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${esc(r.type)}</span></td>
+          <td class="py-2 pr-4 text-xs text-slate-600">${esc(r.note)}</td>
+          <td class="py-2 text-right font-semibold text-slate-900 whitespace-nowrap">${esc(r.amount)}</td>
+        </tr>
+      `).join('');
+
+      const cCard = document.getElementById('contradictionsCard');
+      if (contradictions.length) {
+        cCard.classList.remove('hidden');
+        document.getElementById('contradictionsList').innerHTML = contradictions.map(c => `<li>⚠ ${esc(c)}</li>`).join('');
+      } else {
+        cCard.classList.add('hidden');
+      }
+
+      document.getElementById('redFlagsList').innerHTML = signals.length
+        ? signals.map(s => `<li>• ${esc(s.msg)} <span class="text-xs text-slate-400">[${esc(s.src)}]</span></li>`).join('')
+        : '<li class="text-slate-400">Nessun segnale critico rilevato.</li>';
+
+      document.getElementById('missingDataList').innerHTML = analysis.missing.map(m => `<li>• ${esc(m)}</li>`).join('');
+      document.getElementById('questionsList').innerHTML = analysis.questions.map(q => `<li>${esc(q)}</li>`).join('');
+    }
+
+    function buildEditForm() {
+      document.getElementById('editFieldsGrid').innerHTML = EDIT_SCHEMA.map(f => `
+        <div class="${f.full ? 'sm:col-span-2 lg:col-span-3' : ''}">
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">${esc(f.label)}</label>
+          <input data-key="${f.key}" type="text" class="edit-inp w-full rounded-lg border border-slate-300 bg-slate-50 focus:bg-white px-2.5 py-1.5 text-xs">
+        </div>
+      `).join('');
+      document.querySelectorAll('.edit-inp').forEach(inp => {
+        inp.addEventListener('input', () => {
+          data[inp.dataset.key] = inp.value;
+          detectSignals(rawText, data);
+          analysis = runLocalAnalysis(data, rawText);
+          renderAnalysis();
+          syncContextControls();
+        });
+      });
+      document.getElementById('editRawText').addEventListener('input', e => {
+        rawText = e.target.value;
+        detectSignals(rawText, data);
+        analysis = runLocalAnalysis(data, rawText);
+        renderAnalysis();
+        syncContextControls();
+      });
+    }
+
+    function syncEditForm() {
+      document.querySelectorAll('.edit-inp').forEach(inp => { inp.value = data[inp.dataset.key] || ''; });
+      document.getElementById('editRawText').value = rawText || '';
+    }
+
+    function loadHistory() {
+      try { historyItems = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || '[]'); } catch (e) { historyItems = []; }
+      renderHistory();
+    }
+
+    function saveHistory() {
+      localStorage.setItem(STORAGE_HISTORY, JSON.stringify(historyItems));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      document.getElementById('historyBadge').textContent = historyItems.length;
+      const body = document.getElementById('historyBody');
+      const empty = document.getElementById('historyEmpty');
+      if (!historyItems.length) {
+        body.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      body.innerHTML = historyItems.map((it, i) => `
+        <tr>
+          <td class="py-2 pr-3 font-semibold text-slate-900">${esc(it.data.address || it.data.city || 'Immobile')}</td>
+          <td class="py-2 pr-3 whitespace-nowrap">${esc(it.data.debtFreePrice || it.data.salesPrice || '—')}</td>
+          <td class="py-2 pr-3 whitespace-nowrap">${Number.isFinite(it.eurM2) ? it.eurM2.toLocaleString('it-IT') + ' €' : '—'}</td>
+          <td class="py-2 pr-3">${esc(it.data.buildYear || '—')}</td>
+          <td class="py-2 pr-3">${esc(it.data.livingArea || '—')}</td>
+          <td class="py-2 pr-3">${esc(it.data.plotArea || '—')}</td>
+          <td class="py-2 pr-3">${esc(it.data.heating || '—')}</td>
+          <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700">${it.redCount}</span></td>
+          <td class="py-2 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="window.openHist(${i})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold">Apri</button>
+            <button type="button" onclick="window.delHist(${i})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold">Elimina</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.openHist = i => {
+      const it = historyItems[i];
+      if (!it) return;
+      data = { ...it.data };
+      rawText = it.rawText || '';
+      detectSignals(rawText, data);
+      analysis = runLocalAnalysis(data, rawText);
+      renderAll();
+      switchMainTab('analysis');
+    };
+
+    window.delHist = i => {
+      historyItems.splice(i, 1);
+      saveHistory();
+      showToast('Rimosso dallo storico.', 'info');
+    };
+
+    function switchMainTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${name}`));
+    }
+
+    // =========================================================================
+    // 9. URL MULTI-PROXY FETCH
+    // =========================================================================
+    async function fetchUrlWithProxies(url) {
+      const box = document.getElementById('urlLogBox');
+      const list = document.getElementById('urlLogList');
+      box.classList.remove('hidden');
+      list.innerHTML = '';
+
+      const proxies = [
+        ['Jina Reader', `https://r.jina.ai/${url}`],
+        ['AllOrigins', `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`],
+        ['CorsProxy.io', `https://corsproxy.io/?${encodeURIComponent(url)}`]
+      ];
+      for (const [name, pUrl] of proxies) {
+        const li = document.createElement('li');
+        li.textContent = `⏳ [${name}] Tentativo...`;
+        list.appendChild(li);
+        try {
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 6500);
+          const res = await fetch(pUrl, { signal: ctrl.signal });
+          clearTimeout(tid);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          if (text.length < 300) throw new Error('Blocco anti-bot / risposta vuota');
+          li.className = 'text-pine font-semibold';
+          li.textContent = `✓ [${name}] Recuperato (${text.length.toLocaleString('it-IT')} car.)`;
+          document.getElementById('pasteInput').value = text;
+          parseListing(text, url);
+          switchMainTab('analysis');
+          return;
+        } catch (e) {
+          li.className = 'text-rose-600';
+          li.textContent = `✖ [${name}] ${e.name === 'AbortError' ? 'Timeout' : e.message}`;
+        }
+      }
+      showToast('Proxy bloccati da Oikotie/Etuovi: usa la scheda "Bookmarklet 1-Click".', 'warning');
+    }
+
+    // =========================================================================
+    // 10. INIT & EVENTI
+    // =========================================================================
+    function init() {
+      buildEditForm();
+      loadHistory();
+      updateApiUi();
+
+      const bm = buildBookmarkletCode();
+      document.getElementById('bookmarkletLink').setAttribute('href', bm);
+      document.getElementById('bookmarkletPreview').value = bm;
+
+      document.querySelectorAll('.input-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.input-tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.input-pane').forEach(p => p.classList.toggle('hidden', p.id !== `input-pane-${btn.dataset.inputTab}`));
+        });
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btnLoadSample').addEventListener('click', () => {
+        document.getElementById('pasteInput').value = SAMPLE_RAW;
+        document.getElementById('urlInput').value = SAMPLE_URL;
+        parseListing(SAMPLE_RAW, SAMPLE_URL);
+        switchMainTab('analysis');
+        showToast('Esempio Raasepori (24823769) caricato!', 'success');
+      });
+
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        data = {}; rawText = ''; signals = []; contradictions = []; analysis = null; attachedFile = null;
+        document.getElementById('pasteInput').value = '';
+        document.getElementById('urlInput').value = '';
+        document.getElementById('urlLogBox').classList.add('hidden');
+        document.getElementById('fileStatus').classList.add('hidden');
+        renderAll();
+        showToast('Dati puliti.', 'info');
+      });
+
+      document.getElementById('btnAnalyzePaste').addEventListener('click', () => {
+        const val = document.getElementById('pasteInput').value.trim();
+        if (!val) return showToast('Incolla prima il testo dell\'annuncio.', 'warning');
+        parseListing(val, document.getElementById('urlInput').value.trim());
+        switchMainTab('analysis');
+        showToast('Analisi locale completata!', 'success');
+      });
+
+      document.getElementById('btnFetchUrl').addEventListener('click', () => {
+        const url = document.getElementById('urlInput').value.trim();
+        if (!/^https?:\/\//i.test(url)) return showToast('Inserisci un URL valido.', 'warning');
+        fetchUrlWithProxies(url);
+      });
+
+      document.getElementById('btnCopyBookmarklet').addEventListener('click', async () => {
+        const ok = await copyReliable(bm);
+        showToast(ok ? 'Codice bookmarklet copiato!' : 'Copia non riuscita.', ok ? 'success' : 'error');
+      });
+
+      // File upload handler
+      document.getElementById('fileInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const st = document.getElementById('fileStatus');
+        st.classList.remove('hidden');
+        if (/\.(txt|html?|md|json)$/i.test(file.name)) {
+          const r = new FileReader();
+          r.onload = () => {
+            attachedFile = null;
+            document.getElementById('pasteInput').value = r.result;
+            parseListing(r.result, document.getElementById('urlInput').value.trim());
+            st.textContent = `✓ File caricato e analizzato: ${file.name}`;
+            switchMainTab('analysis');
+          };
+          r.readAsText(file);
+        } else {
+          const r = new FileReader();
+          r.onload = () => {
+            const b64 = String(r.result).split(',')[1] || '';
+            attachedFile = { name: file.name, mimeType: file.type || 'application/octet-stream', base64: b64 };
+            st.textContent = `✓ Allegato multimediale pronto: ${file.name} (usabile con API Gemini locale o da caricare in chat).`;
+            showToast(`File ${file.name} allegato.`, 'success');
+          };
+          r.readAsDataURL(file);
+        }
+      });
+
+      // Modale Gemini Hydrogen Medium
+      ['btnHeaderGemini', 'btnOpenGeminiModalMain', 'btnOpenGeminiModalTab'].forEach(id => {
+        document.getElementById(id).addEventListener('click', openGeminiModal);
+      });
+      document.getElementById('btnCloseGeminiModal').addEventListener('click', closeGeminiModal);
+      document.getElementById('geminiModal').addEventListener('click', e => {
+        if (e.target.id === 'geminiModal') closeGeminiModal();
+      });
+
+      // Modale API Key opzionale
+      document.getElementById('btnOpenSettings').addEventListener('click', () => {
+        document.getElementById('apiKeyInput').value = localStorage.getItem(STORAGE_API_KEY) || '';
+        document.getElementById('settingsModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseSettings').addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.add('hidden');
+      });
+      document.getElementById('btnSaveApiKey').addEventListener('click', () => {
+        const val = document.getElementById('apiKeyInput').value.trim();
+        if (!val) return showToast('Inserisci una chiave API valida.', 'warning');
+        localStorage.setItem(STORAGE_API_KEY, val);
+        updateApiUi();
+        document.getElementById('settingsModal').classList.add('hidden');
+        showToast('Chiave API salvata localmente nel browser.', 'success');
+      });
+      document.getElementById('btnRemoveApiKey').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_API_KEY);
+        updateApiUi();
+        document.getElementById('settingsModal').classList.add('hidden');
+        showToast('Chiave API rimossa.', 'info');
+      });
+      document.getElementById('btnRunApiAnalysis').addEventListener('click', runApiAnalysis);
+
+      // Context controls live sync
+      document.querySelectorAll('.ctx-control').forEach(el => {
+        el.addEventListener('input', () => syncContextControls('tab'));
+        el.addEventListener('change', () => syncContextControls('tab'));
+      });
+      document.querySelectorAll('.modal-ctx-control').forEach(el => {
+        el.addEventListener('input', () => syncContextControls('modal'));
+        el.addEventListener('change', () => syncContextControls('modal'));
+      });
+
+      // Modal actions
+      document.getElementById('btnModalCopyPrompt').addEventListener('click', async () => {
+        const ta = document.getElementById('modalPromptTextarea');
+        const ok = await copyReliable(ta.value, ta);
+        showToast(ok ? 'Prompt copiato negli appunti!' : 'Seleziona il testo e premi Ctrl+C.', ok ? 'success' : 'warning');
+      });
+      document.getElementById('btnModalDownloadMd').addEventListener('click', () => downloadFile('prompt_gemini_hydrogen.md', buildGeminiPrompt(), 'text/markdown'));
+      document.getElementById('btnModalDownloadTxt').addEventListener('click', () => downloadFile('prompt_gemini_hydrogen.txt', buildGeminiPrompt(), 'text/plain'));
+
+      // Packet tab actions
+      document.getElementById('btnCopyPromptTab').addEventListener('click', async () => {
+        const ok = await copyReliable(buildGeminiPrompt());
+        showToast(ok ? 'Prompt copiato!' : 'Errore copia.', ok ? 'success' : 'error');
+      });
+      document.getElementById('btnDownloadMdTab').addEventListener('click', () => downloadFile('prompt_gemini_hydrogen.md', buildGeminiPrompt(), 'text/markdown'));
+      document.getElementById('btnCopyJsonTab').addEventListener('click', async () => {
+        const ok = await copyReliable(JSON.stringify({ data, signals, contradictions, userCtx }, null, 2));
+        showToast(ok ? 'JSON copiato!' : 'Errore copia.', ok ? 'success' : 'error');
+      });
+      document.getElementById('btnDownloadJsonTab').addEventListener('click', () => downloadFile('annuncio_casa_finlandia.json', JSON.stringify({ data, signals, contradictions, userCtx }, null, 2), 'application/json'));
+
+      document.getElementById('btnCopyQuestions').addEventListener('click', async () => {
+        if (!analysis) return;
+        const ok = await copyReliable(analysis.questions.map((q, i) => `${i + 1}. ${q}`).join('\n'));
+        showToast(ok ? 'Domande copiate!' : 'Errore copia.', ok ? 'success' : 'error');
+      });
+
+      document.getElementById('btnResetEditToLocal').addEventListener('click', () => {
+        switchMainTab('analysis');
+        showToast('Vista aggiornata!', 'success');
+      });
+
+      document.getElementById('btnSaveHistory').addEventListener('click', () => {
+        if (!analysis) return;
+        historyItems.unshift({
+          data: { ...data },
+          rawText,
+          eurM2: analysis.eurM2,
+          redCount: signals.length
+        });
+        saveHistory();
+        showToast('Immobile salvato nello Storico!', 'success');
+      });
+
+      document.getElementById('btnClearHistory').addEventListener('click', () => {
+        historyItems = [];
+        saveHistory();
+        showToast('Storico svuotato.', 'info');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
